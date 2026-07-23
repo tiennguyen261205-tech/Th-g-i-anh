@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gửi anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wine:#5c1f2e;
+    --wine-deep:#3d1420;
+    --gold:#c9a24a;
+    --paper:#f4ead9;
+    --ink:#2b211d;
+    --blush:#e3b9ae;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 15%, #6d2635 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, #4a1826 0%, transparent 45%),
+      var(--wine-deep);
+    font-family:'Be Vietnam Pro', sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    padding:24px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  .petal{
+    position:fixed; top:-40px;
+    width:13px;height:13px;
+    border-radius:0 60% 0 60%;
+    opacity:0.65;
+    pointer-events:none;
+    animation:fall linear infinite;
+    z-index:1;
+  }
+  @keyframes fall{ to{ transform:translateY(112vh) rotate(320deg); } }
+
+  .scene{ position:relative; width:100%; max-width:430px; perspective:1400px; z-index:2; }
+
+  .envelope-wrap{
+    cursor:pointer; user-select:none;
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .envelope-wrap.hidden{
+    opacity:0; transform:scale(0.85);
+    pointer-events:none; position:absolute; inset:0;
+  }
+  .envelope{
+    position:relative; width:100%; aspect-ratio:3/2;
+    background:linear-gradient(160deg,#eddcc4,#dcc6a3);
+    border-radius:6px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.45), 0 2px 0 rgba(255,255,255,0.15) inset;
+  }
+  .envelope::before{
+    content:""; position:absolute; inset:0;
+    background:
+      linear-gradient(135deg, transparent 49.6%, rgba(0,0,0,0.08) 50%, transparent 50.4%),
+      linear-gradient(45deg, transparent 49.6%, rgba(0,0,0,0.08) 50%, transparent 50.4%);
+  }
+
+  .address{
+    position:absolute; left:9%; bottom:14%;
+    font-family:'Dancing Script', cursive;
+    color:#5a4630; line-height:1.25;
+    z-index:2;
+  }
+  .address .to{ font-size:23px; font-weight:600; color:var(--wine); }
+  .address .from{ font-size:17px; opacity:0.75; margin-top:2px; }
+
+  .stamp{
+    position:absolute; right:8%; bottom:12%;
+    width:52px; height:64px;
+    background:repeating-linear-gradient(#f1e6cf,#f1e6cf 3px, transparent 3px, transparent 5px) padding-box,
+                linear-gradient(160deg,#c9dfd2,#9cc2ac);
+    border:3px dashed #fff8;
+    border-radius:3px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 8px rgba(0,0,0,0.25);
+    z-index:2;
+  }
+  .stamp svg{ width:24px; height:24px; fill:#3d5c47; opacity:0.85; }
+  .postmark{
+    position:absolute; right:6%; bottom:9%;
+    width:64px; height:64px;
+    border:1.5px solid rgba(61,20,32,0.55);
+    border-radius:50%;
+    z-index:3;
+    opacity:0.6;
+    transform:rotate(-12deg);
+  }
+  .postmark::before, .postmark::after{
+    content:""; position:absolute; left:-10px; right:-10px;
+    height:1.5px; background:rgba(61,20,32,0.55);
+  }
+  .postmark::before{ top:22px; transform:rotate(-8deg); }
+  .postmark::after{ top:40px; transform:rotate(-8deg); }
+
+  .flap{
+    position:absolute; top:0; left:0; right:0; height:52%;
+    background:linear-gradient(160deg,#e6d2b3,#cdb287);
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    transform-origin:top center;
+    transition:transform 1s cubic-bezier(.6,.05,.28,1);
+    z-index:6;
+    box-shadow:0 1px 0 rgba(255,255,255,0.2) inset;
+  }
+  .envelope.open .flap{ transform:rotateX(180deg); }
+
+  .twine{
+    position:absolute; top:40%; left:50%;
+    transform:translate(-50%,-50%);
+    width:110px; height:6px;
+    z-index:5;
+    transition:opacity 0.5s ease 0.05s, transform 0.6s ease 0.05s;
+  }
+  .twine-line{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background:var(--gold); border-radius:3px; opacity:0.85;
+  }
+  .bow{
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    z-index:7;
+    transition:transform 0.55s cubic-bezier(.6,.05,.3,1.4), opacity 0.4s ease;
+  }
+  .bow svg{ width:44px; height:30px; }
+  .envelope.open .twine{ opacity:0; transform:translate(-50%,-50%) scaleX(1.4); }
+  .envelope.open .bow{ transform:translate(-160%,-50%) rotate(-35deg) scale(0.7); opacity:0; }
+
+  .seal-half{
+    position:absolute; top:44%; left:50%;
+    width:29px; height:52px;
+    z-index:8;
+    transition:transform 0.55s cubic-bezier(.6,.05,.3,1) 0.55s, opacity 0.4s ease 0.55s;
+  }
+  .seal-half svg{ width:100%; height:100%; }
+  .seal-l{ transform:translate(-100%,-50%); }
+  .seal-r{ transform:translate(0%,-50%) scaleX(-1); }
+  .envelope.open .seal-l{ transform:translate(-260%,-70%) rotate(-30deg); opacity:0; }
+  .envelope.open .seal-r{ transform:translate(160%,-70%) rotate(30deg) scaleX(-1); opacity:0; }
+
+  .hint{
+    text-align:center; color:var(--paper);
+    font-family:'Playfair Display', serif; font-style:italic;
+    font-size:18px; letter-spacing:0.5px;
+    margin-top:24px; opacity:0.85;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:0.5;} 50%{opacity:0.95;} }
+
+  .letter-wrap{
+    opacity:0; transform:translateY(30px);
+    pointer-events:none;
+    transition:opacity 0.9s ease 0.4s, transform 0.9s ease 0.4s;
+  }
+  .letter-wrap.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+  .letter{
+    position:relative;
+    background:var(--paper);
+    border-radius:3px;
+    padding:46px 32px 38px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.5);
+    max-height:80vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .letter::before{
+    content:""; position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(transparent, transparent 35px, rgba(92,31,46,0.08) 36px),
+      radial-gradient(circle at 88% 8%, rgba(120,80,40,0.12) 0%, transparent 6%);
+    box-shadow:inset 0 0 45px rgba(92,31,46,0.07);
+    pointer-events:none;
+  }
+  .flower{ position:absolute; top:16px; right:18px; width:46px; height:46px; opacity:0.8; transform:rotate(12deg); z-index:1; }
+
+  .eyebrow{ font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--wine); opacity:0.7; margin-bottom:10px; position:relative; }
+  h1{ font-family:'Playfair Display', serif; font-weight:600; font-size:34px; line-height:1.15; color:var(--wine-deep); margin:0 0 6px; position:relative; }
+  .sub{ font-family:'Playfair Display', serif; font-style:italic; font-size:17px; color:#7a5c48; margin:0 0 22px; position:relative; }
+  .divider{ width:52px; height:2px; background:var(--gold); margin:0 0 24px; border-radius:2px; position:relative; }
+
+  p{
+    font-family:'Dancing Script', cursive;
+    font-weight:500;
+    font-size:26px;
+    line-height:1.45;
+    color:var(--ink);
+    margin:0 0 16px;
+    position:relative;
+    opacity:0;
+    transform:translateY(8px);
+    animation:write 0.7s ease forwards;
+  }
+  p:nth-of-type(1){ animation-delay:0.15s; }
+  p:nth-of-type(2){ animation-delay:0.7s; }
+  p:nth-of-type(3){ animation-delay:1.25s; }
+  p:nth-of-type(4){ animation-delay:1.8s; }
+  p:nth-of-type(5){ animation-delay:2.35s; }
+  p:nth-of-type(6){ animation-delay:2.9s; }
+  @keyframes write{ to{ opacity:1; transform:translateY(0); } }
+
+  .highlight{ color:var(--wine); font-weight:600; }
+  .signature{ font-family:'Dancing Script', cursive; font-weight:700; font-size:30px; color:var(--wine-deep); margin-top:6px; }
+  .fillme{ border-bottom:1.5px dashed #b48a5c; padding:0 2px; }
+
+  .music-bar{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,0.55); backdrop-filter:blur(6px);
+    color:var(--paper); padding:9px 16px; border-radius:30px;
+    font-size:13px; display:flex; align-items:center; gap:9px;
+    opacity:0; transition:opacity 0.6s ease 0.15s;
+    z-index:20; cursor:pointer; border:1px solid rgba(255,255,255,0.15);
+  }
+  .music-bar.show{ opacity:1; }
+  .eq{ display:flex; align-items:flex-end; gap:2px; height:12px; }
+  .eq span{ width:3px; background:var(--gold); border-radius:2px; animation:bounce 1s ease-in-out infinite; }
+  .eq.paused span{ animation-play-state: paused; }
+  .eq span:nth-child(1){ height:6px; animation-delay:0s; }
+  .eq span:nth-child(2){ height:12px; animation-delay:0.15s; }
+  .eq span:nth-child(3){ height:8px; animation-delay:0.3s; }
+  .eq span:nth-child(4){ height:11px; animation-delay:0.45s; }
+  @keyframes bounce{ 0%,100%{ transform:scaleY(0.4); } 50%{ transform:scaleY(1); } }
+
+  .letter::-webkit-scrollbar{ width:6px; }
+  .letter::-webkit-scrollbar-thumb{ background:var(--blush); border-radius:6px; }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope">
+      <div class="address">
+        <div class="to">Gửi đến: <span class="fillme">anh</span></div>
+        <div class="from">từ: <span class="fillme">em</span>, với cả tấm lòng</div>
+      </div>
+      <div class="postmark"></div>
+      <div class="stamp">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2 5 5.4 5c2 0 3.4 1.1 4.1 2.3C10.2 6.1 11.6 5 13.6 5 17 5 18.6 8.6 22 11.7 14.5 16.4 12 21 12 21z"/></svg>
+      </div>
+      <div class="twine">
+        <div class="twine-line"></div>
+      </div>
+      <div class="bow">
+        <svg viewBox="0 0 44 30">
+          <path d="M22 15 L4 4 Q0 2 2 8 L8 15 L2 22 Q0 28 4 26 Z" fill="#c9a24a"/>
+          <path d="M22 15 L40 4 Q44 2 42 8 L36 15 L42 22 Q44 28 40 26 Z" fill="#c9a24a"/>
+          <circle cx="22" cy="15" r="4.5" fill="#a97f2f"/>
+        </svg>
+      </div>
+      <div class="seal-half seal-l">
+        <svg viewBox="0 0 29 52"><path d="M29 4 C20 -2 8 4 6 14 C4 24 10 34 29 50 Z" fill="#5c1f2e"/><path d="M29 4 C20 -2 8 4 6 14 C4 24 10 34 29 50 Z" fill="none" stroke="#c9a24a" stroke-width="0.6" opacity="0.5"/></svg>
+      </div>
+      <div class="seal-half seal-r">
+        <svg viewBox="0 0 29 52"><path d="M29 4 C20 -2 8 4 6 14 C4 24 10 34 29 50 Z" fill="#5c1f2e"/><path d="M29 4 C20 -2 8 4 6 14 C4 24 10 34 29 50 Z" fill="none" stroke="#c9a24a" stroke-width="0.6" opacity="0.5"/></svg>
+      </div>
+      <div class="flap"></div>
+    </div>
+    <div class="hint">chạm vào để tháo dây, mở niêm phong ✉</div>
+  </div>
+
+  <div class="letter-wrap" id="letterWrap">
+    <div class="letter">
+      <svg class="flower" viewBox="0 0 46 46">
+        <g fill="#e3b9ae" opacity="0.9">
+          <ellipse cx="23" cy="12" rx="7" ry="11"/>
+          <ellipse cx="23" cy="12" rx="7" ry="11" transform="rotate(72 23 23)"/>
+          <ellipse cx="23" cy="12" rx="7" ry="11" transform="rotate(144 23 23)"/>
+          <ellipse cx="23" cy="12" rx="7" ry="11" transform="rotate(216 23 23)"/>
+          <ellipse cx="23" cy="12" rx="7" ry="11" transform="rotate(288 23 23)"/>
+        </g>
+        <circle cx="23" cy="23" r="5" fill="#c9a24a"/>
+      </svg>
+
+      <div class="eyebrow">Gửi người thương</div>
+      <h1>Gửi <span class="fillme">Anh Quân</span>,</h1>
+      <p class="sub">một lá thư em đã viết đi viết lại rất nhiều lần</p>
+      <div class="divider"></div>
+
+      <p>Em biết những lời này nói ra đã quá muộn màng rồi, em không muốn làm phiền anh với những tin nhắn dài ngoằn trên mes mà không một chút đặc sắc, em muốn viết theo phong cách của mình để thể hiện sự chân thành và nghiêm túc của mình.</p>
+
+      <p>Em <span class="highlight">đã sai rất là nhiều</span>. Do tính quá đa nghi và bản chất cái tôi rất cao của em đã làm mối quan hệ này tan vỡ, em biết em nên hiểu chuyện và học cách cư xử tốt hơn thay vì trách anh thì em nên xem lại bản thân mình, bản thân em đã nói những gì mới khiến anh phải như vậy. Từ tận đáy lòng này em thật sự xin lỗi anh rất nhiều. Em biết em không đúng, em mong anh sẽ tha lỗi cho em và gỡ bỏ những khoảng cách của anh đối với em</p>
+
+      <p>Những ngày qua, em đã suy nghĩ rất nhiều, em luôn chờ đợi trong 3 năm ấy rồi bây giờ tự em đạp đổ thật sự em tệ thật đấy.<span class="fillme">Nhớ những lúc anh luôn mún em đi ngủ sớm nhưng mỗi lần mún ngủ sớm thì em lại nhớ đến anh, em không tài nào ngủ được vì em nhớ anh rất nhiều. Có những lúc thật sự em chỉ muốn ôm anh khóc nức nở lên thôi nhưng em thấy mọi chuyện nó xa quá, em không biết nên làm thế nào nữa </span>. Em biết sau lần này anh đã mất lòng tin với em khá nhiều, em nghĩ là anh không trêu em đâu đúng không? Anh đừng trêu em như vậy tốn tim lắm anh ơi huhu </p>
+
+      <p>Em không mong anh sẽ tha thứ ngay, em chỉ mong được một cơ hội nói chuyện thật lòng, để cả hai cùng hiểu đúng câu chuyện với nhau thuii.</p>
+
+      <p>Nếu anh cho em cơ hội đó, em hứa sẽ lắng nghe nhiều hơn, và sẽ không để hiểu lầm nào lớn hơn tình cảm hai đứa dành cho nhau nữa.</p>
+
+      <p><strong>Em xin lỗi anh thật nhiều. Và em thật sự muốn quay lại với anh, thật lòng.</strong></p>
+
+      <p class="signature">— <span class="fillme">Cẩm Tiênn</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="music-bar" id="musicBar">
+  <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
+  <span id="musicLabel">Sau Tất Cả — ERIK</span>
+</div>
+
+<!-- Thẻ audio phát nhạc từ file cục bộ -->
+<audio id="bgMusic" src="nhạc/ERIK - Sau Tất Cả (Lyrics).mp3" loop></audio>
+
+<script>
+  const colors = ['#e3b9ae', '#c9a24a', '#f0d5c9'];
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    p.style.left = Math.random()*100+'vw';
+    p.style.animationDuration = (8+Math.random()*8)+'s';
+    p.style.animationDelay = (Math.random()*10)+'s';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    document.body.appendChild(p);
+  }
+
+  const envelope = document.getElementById('envelope');
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const letterWrap = document.getElementById('letterWrap');
+  const musicBar = document.getElementById('musicBar');
+  const musicLabel = document.getElementById('musicLabel');
+  const bgMusic = document.getElementById('bgMusic');
+  const eq = document.getElementById('eq');
+  let opened = false;
+
+  envelopeWrap.addEventListener('click', ()=>{
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('open');
+    
+    // Phát nhạc từ file local
+    bgMusic.play().catch(e => console.log("Không thể tự động phát nhạc:", e));
+    
+    musicBar.classList.add('show');
+    setTimeout(()=>{
+      envelopeWrap.classList.add('hidden');
+      letterWrap.classList.add('show');
+    }, 1000);
+  });
+
+  musicBar.addEventListener('click', ()=>{
+    if(bgMusic.paused){
+      bgMusic.play();
+      musicLabel.textContent = 'Sau Tất Cả — ERIK';
+      eq.classList.remove('paused');
+    } else {
+      bgMusic.pause();
+      musicLabel.textContent = 'Đã tạm dừng';
+      eq.classList.add('paused');
+    }
+  });
+</script>
+</body>
+</html>
